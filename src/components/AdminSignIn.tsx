@@ -1,13 +1,15 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowRight, KeyRound, LoaderCircle } from "lucide-react";
 import NexusBrand from "@/components/NexusBrand";
 import { createClient } from "@/lib/supabase/client";
 
-export default function AdminSignIn() {
-  const router = useRouter();
+type Props = {
+  onAuthenticated: (email: string) => void | Promise<void>;
+};
+
+export default function AdminSignIn({ onAuthenticated }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -17,13 +19,29 @@ export default function AdminSignIn() {
     event.preventDefault();
     setLoading(true);
     setError("");
+    const supabase = createClient();
     try {
-      const supabase = createClient();
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
       if (signInError) throw signInError;
-      router.replace("/admin");
-      router.refresh();
+
+      const response = await fetch("/api/admin/session", { cache: "no-store" });
+      const result = await response.json() as { admin?: { email: string }; error?: string };
+      if (!response.ok || !result.admin?.email) {
+        await supabase.auth.signOut({ scope: "local" });
+        if (response.status === 401) {
+          throw new Error("Access Denied: Unauthorized admin account.");
+        }
+        throw new Error(result.error || "Unable to verify admin access.");
+      }
+
+      sessionStorage.setItem("nexus-admin-authenticated", "true");
+      await onAuthenticated(result.admin.email);
     } catch (cause) {
+      sessionStorage.removeItem("nexus-admin-authenticated");
+      await supabase.auth.signOut({ scope: "local" });
       setError(cause instanceof Error ? cause.message : "Could not sign in.");
       setLoading(false);
     }
@@ -41,7 +59,7 @@ export default function AdminSignIn() {
         <h1>Good to have<br />you back.</h1>
         <p>Sign in with an authorized club account to manage your event.</p>
         <form className="admin-signin-form" onSubmit={signIn}>
-          <label>Email address<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@college.edu" /></label>
+          <label>Email address<input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@college.edu" /></label>
           <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" /></label>
           {error && <p className="admin-signin-error" role="alert">{error}</p>}
           <button className="admin-gradient-button" type="submit" disabled={loading}>

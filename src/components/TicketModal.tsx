@@ -70,7 +70,7 @@ export default function TicketModal({ registration, eventTitle, onClose }: Props
       context.font = "30px Arial";
       context.fillText(`USN  ${registration.usn}`, 70, 465);
       context.fillText(`Department  ${registration.department || "-"}`, 70, 520);
-      context.fillText(`Payment ID  ${registration.razorpay_payment_id || "Confirmed"}`, 70, 575);
+      context.fillText(`UPI Ref  ${registration.utr_number || "Confirmed"}`, 70, 575);
       const image = new Image();
       image.src = qrDataUrl;
       await new Promise<void>((resolve, reject) => {
@@ -117,7 +117,7 @@ export default function TicketModal({ registration, eventTitle, onClose }: Props
           <div className="ticket-grid">
             <div><span>USN</span><strong>{registration.usn}</strong></div>
             <div><span>DEPARTMENT</span><strong>{registration.department || "—"}</strong></div>
-            <div className="payment-id"><span>PAYMENT ID</span><strong>{registration.razorpay_payment_id || "Confirmed"}</strong></div>
+            <div className="payment-id"><span>UPI REF / UTR</span><strong>{registration.utr_number || "Confirmed"}</strong></div>
             <span className="status-pill">PAID</span>
           </div>
           <div className="ticket-qr">

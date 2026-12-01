@@ -53,7 +53,7 @@ export default function TicketLookupModal({ onClose, eventTitle }: Props) {
           <label>USN<input value={usn} onChange={(event) => setUsn(event.target.value)} required autoComplete="off" /></label>
           <label>Email address<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" /></label>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="button button-lime full-width" type="submit" disabled={loading}>
+          <button className="register-gradient-button full-width" type="submit" disabled={loading}>
             {loading ? "Looking up…" : "Find my ticket"}
           </button>
         </form>

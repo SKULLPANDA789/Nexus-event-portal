@@ -2,7 +2,6 @@
 
 import { ChangeEvent, FormEvent, useState } from "react";
 import { ImagePlus, Save, Upload } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import type { ActiveEvent } from "@/lib/types";
 
 function toLocalDateTime(value: string) {
@@ -40,17 +39,15 @@ export default function AdminEventEditor({ initialEvent }: { initialEvent: Activ
     }
     setBusy(true);
     try {
-      const extension = file.type.split("/")[1].replace("jpeg", "jpg");
-      const path = `poster-${Date.now()}.${extension}`;
-      const supabase = createClient();
-      const { error: uploadError } = await supabase.storage.from("event-posters").upload(path, file, {
-        cacheControl: "3600",
-        upsert: false,
-        contentType: file.type,
-      });
-      if (uploadError) throw uploadError;
-      const { data } = supabase.storage.from("event-posters").getPublicUrl(path);
-      setEvent((current) => ({ ...current, poster_url: data.publicUrl }));
+      const body = new FormData();
+      body.append("file", file);
+      const response = await fetch("/api/admin/poster", { method: "POST", body });
+      const result = await response.json() as { posterUrl?: string; error?: string };
+      const posterUrl = result.posterUrl;
+      if (!response.ok || !posterUrl) {
+        throw new Error(result.error || "Poster upload failed.");
+      }
+      setEvent((current) => ({ ...current, poster_url: posterUrl }));
       setMessage("Poster uploaded. Save changes to publish it.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Poster upload failed.");

@@ -24,9 +24,10 @@ export type Registration = {
   department: string | null;
   semester: string | null;
   amount_paid_inr: number;
-  razorpay_order_id: string;
+  razorpay_order_id: string | null;
   razorpay_payment_id: string | null;
-  payment_status: "PENDING" | "PAID" | "FAILED";
+  utr_number: string | null;
+  payment_status: "PENDING" | "PAID" | "FAILED" | "REVOKED";
   qr_token: string | null;
   checked_in: boolean;
   checked_in_at: string | null;

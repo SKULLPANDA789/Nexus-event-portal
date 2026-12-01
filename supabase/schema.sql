@@ -35,9 +35,10 @@ CREATE TABLE public.registrations (
     department TEXT,
     semester TEXT,
     amount_paid_inr INTEGER NOT NULL,
-    razorpay_order_id TEXT UNIQUE NOT NULL,
+    razorpay_order_id TEXT UNIQUE,
     razorpay_payment_id TEXT UNIQUE,
-    payment_status TEXT NOT NULL DEFAULT 'PENDING' CHECK (payment_status IN ('PENDING', 'PAID', 'FAILED')),
+    utr_number TEXT UNIQUE,
+    payment_status TEXT NOT NULL DEFAULT 'PENDING' CHECK (payment_status IN ('PENDING', 'PAID', 'FAILED', 'REVOKED')),
     qr_token TEXT UNIQUE,
     checked_in BOOLEAN NOT NULL DEFAULT FALSE,
     checked_in_at TIMESTAMPTZ,
@@ -50,6 +51,7 @@ CREATE INDEX idx_registrations_email ON public.registrations (LOWER(email));
 CREATE INDEX idx_registrations_payment_status ON public.registrations (payment_status);
 CREATE INDEX idx_registrations_qr_token ON public.registrations (qr_token);
 CREATE UNIQUE INDEX idx_unique_paid_usn ON public.registrations (LOWER(usn)) WHERE payment_status = 'PAID';
+CREATE UNIQUE INDEX idx_unique_paid_email ON public.registrations (LOWER(email)) WHERE payment_status = 'PAID';
 
 ALTER TABLE public.active_event ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.registrations ENABLE ROW LEVEL SECURITY;
@@ -57,12 +59,8 @@ ALTER TABLE public.registrations ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Public read active_event"
 ON public.active_event FOR SELECT USING (true);
 
-CREATE POLICY "Authenticated update active_event"
-ON public.active_event FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
-
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT SELECT ON public.active_event TO anon, authenticated;
-GRANT UPDATE ON public.active_event TO authenticated;
 GRANT ALL PRIVILEGES ON public.active_event, public.registrations TO service_role;
 
 INSERT INTO storage.buckets (id, name, public)
@@ -71,12 +69,3 @@ ON CONFLICT (id) DO NOTHING;
 
 CREATE POLICY "Public read event posters"
 ON storage.objects FOR SELECT USING (bucket_id = 'event-posters');
-
-CREATE POLICY "Authenticated upload event posters"
-ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'event-posters');
-
-CREATE POLICY "Authenticated update event posters"
-ON storage.objects FOR UPDATE TO authenticated USING (bucket_id = 'event-posters');
-
-CREATE POLICY "Authenticated delete event posters"
-ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'event-posters');

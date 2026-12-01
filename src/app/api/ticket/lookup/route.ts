@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     const supabase = createAdminClient();
     const { data, error } = await supabase
       .from("registrations")
-      .select("id, full_name, usn, department, razorpay_payment_id, payment_status, qr_token")
+      .select("id, full_name, usn, department, utr_number, payment_status, qr_token")
       .ilike("usn", usn)
       .ilike("email", email)
       .eq("payment_status", "PAID")

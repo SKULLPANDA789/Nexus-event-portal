@@ -7,9 +7,10 @@ import QrScanner from "@/components/QrScanner";
 import type { Registration } from "@/lib/types";
 
 type ScanResult = {
-  status: "VALID" | "ALREADY_USED" | "FORGED" | "INVALID" | "UNPAID";
+  status: "VALID" | "ALREADY_USED" | "FORGED" | "INVALID" | "UNPAID" | "REVOKED";
   registration?: Registration;
   checkedInAt?: string | null;
+  message?: string;
   error?: string;
 };
 
@@ -24,13 +25,13 @@ export default function ScannerClient() {
     inFlight.current = true;
     setChecking(true);
     try {
-      const response = await fetch("/api/verify-qr", {
+      const response = await fetch("/api/verify-ticket", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ qrToken }),
       });
       const body = await response.json() as ScanResult;
-      setResult(response.ok ? body : { status: "INVALID", error: body.error });
+      setResult(response.ok ? body : { status: "INVALID", message: body.message, error: body.error });
     } catch (error) {
       setResult({ status: "INVALID", error: error instanceof Error ? error.message : "Network error." });
     } finally {
@@ -64,11 +65,11 @@ export default function ScannerClient() {
       ) : (
         <section className={`scan-result-card ${approved ? "result-valid" : alreadyUsed ? "result-used" : "result-invalid"}`} role="status">
           <span className="result-symbol">{approved ? <Check size={34} /> : alreadyUsed ? <CircleAlert size={34} /> : <ShieldX size={34} />}</span>
-          <span className="eyebrow">{approved ? "VALID TICKET" : alreadyUsed ? "ALREADY CHECKED IN" : "ENTRY NOT APPROVED"}</span>
-          <h2>{approved ? "Entry approved." : alreadyUsed ? "This pass was used." : "Ticket rejected."}</h2>
+          <span className="eyebrow">{approved ? "VALID ENTRY PASS" : alreadyUsed ? "ALREADY CHECKED IN" : "ENTRY NOT APPROVED"}</span>
+          <h2>{result.status === "REVOKED" ? "TICKET REVOKED — INVALID PAYMENT" : approved ? "VALID ENTRY PASS" : alreadyUsed ? "ALREADY CHECKED IN" : "Ticket rejected."}</h2>
           {result.registration && <div className="result-attendee"><strong>{result.registration.full_name}</strong><span>{result.registration.usn}{result.registration.department ? ` · ${result.registration.department}` : ""}</span></div>}
-          {alreadyUsed && result.checkedInAt && <p className="used-at">Checked in {new Date(result.checkedInAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>}
-          {!approved && !alreadyUsed && <p className="result-error">{result.error || (result.status === "UNPAID" ? "Payment has not been confirmed for this registration." : "This QR code is invalid or has been tampered with.")}</p>}
+          {alreadyUsed && result.checkedInAt && <p className="used-at">ALREADY CHECKED IN at {new Date(result.checkedInAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>}
+          {!approved && !alreadyUsed && <p className="result-error">{result.message || result.error || (result.status === "UNPAID" ? "Payment has not been confirmed for this registration." : "This QR code is invalid or has been tampered with.")}</p>}
           <button className="button button-dark scan-next" onClick={scanNext} type="button"><RotateCcw size={17} /> Scan next pass</button>
         </section>
       )}
