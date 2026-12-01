@@ -1,5 +1,4 @@
 import { Instagram } from "lucide-react";
-import Link from "next/link";
 import EventHero from "@/components/EventHero";
 import NexusBrand from "@/components/NexusBrand";
 import RegistrationForm from "@/components/RegistrationForm";
@@ -27,7 +26,6 @@ export default async function HomePage() {
         <NexusBrand subtitle="TURNING IDEAS INTO EXPERIENCES" />
         <div className="nav-actions">
           <TicketLookupModalButton eventTitle={activeEvent.title} />
-          <Link className="admin-nav-link" href="/admin"><span>Admin</span></Link>
         </div>
       </nav>
       <div className="home-layout">
