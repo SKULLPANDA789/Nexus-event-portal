@@ -9,6 +9,7 @@ type Props = { onClose: () => void; eventTitle: string };
 
 export default function TicketLookupModal({ onClose, eventTitle }: Props) {
   const [registration, setRegistration] = useState<Registration | null>(null);
+  const [whatsappGroupUrl, setWhatsappGroupUrl] = useState<string | null>(null);
   const [usn, setUsn] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
@@ -27,6 +28,7 @@ export default function TicketLookupModal({ onClose, eventTitle }: Props) {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Ticket not found.");
       setRegistration(result.registration as Registration);
+      setWhatsappGroupUrl(typeof result.whatsapp_group_url === "string" ? result.whatsapp_group_url : null);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to retrieve ticket.");
     } finally {
@@ -35,7 +37,7 @@ export default function TicketLookupModal({ onClose, eventTitle }: Props) {
   }
 
   if (registration) {
-    return <TicketModal registration={registration} eventTitle={eventTitle} onClose={onClose} />;
+    return <TicketModal registration={registration} eventTitle={eventTitle} whatsappGroupUrl={whatsappGroupUrl} onClose={onClose} />;
   }
 
   return (

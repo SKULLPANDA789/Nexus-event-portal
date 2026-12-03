@@ -97,7 +97,7 @@ export default function EventHero({ event, seatsLeft }: Props) {
           </div>
           <div className="event-meta-item availability-item">
             <span className="meta-icon"><Users size={17} /></span>
-            <span className="availability-copy"><small>AVAILABILITY</small><strong>{seatsLeft} of {event.max_capacity} seats left</strong><span className="seat-progress"><i style={{ width: `${capacityProgress}%` }} /></span></span>
+            <span className="availability-copy"><small>AVAILABILITY</small><strong>{event.is_registration_open ? `${seatsLeft} spots left` : "Registrations closed"}</strong><span className="seat-progress"><i style={{ width: `${capacityProgress}%` }} /></span></span>
           </div>
         </div>
       </div>

@@ -10,6 +10,7 @@ export type ActiveEvent = {
   ticket_price_inr: number;
   max_capacity: number;
   poster_url: string | null;
+  whatsapp_group_url: string | null;
   is_registration_open: boolean;
   updated_at: string;
   updated_by: string | null;

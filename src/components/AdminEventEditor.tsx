@@ -20,6 +20,7 @@ export default function AdminEventEditor({ initialEvent }: { initialEvent: Activ
     ticket_price_inr: initialEvent.ticket_price_inr,
     max_capacity: initialEvent.max_capacity,
     poster_url: initialEvent.poster_url || "",
+    whatsapp_group_url: initialEvent.whatsapp_group_url || "",
     is_registration_open: initialEvent.is_registration_open,
   });
   const [busy, setBusy] = useState(false);
@@ -75,6 +76,7 @@ export default function AdminEventEditor({ initialEvent }: { initialEvent: Activ
           ...event,
           subtitle: event.subtitle || null,
           poster_url: event.poster_url || null,
+          whatsapp_group_url: event.whatsapp_group_url.trim() || null,
           event_date: new Date(event.event_date).toISOString(),
           ticket_price_inr: Number(event.ticket_price_inr),
           max_capacity: Number(event.max_capacity),
@@ -111,6 +113,7 @@ export default function AdminEventEditor({ initialEvent }: { initialEvent: Activ
         <label>Venue<input value={event.venue} onChange={(e) => setEvent({ ...event, venue: e.target.value })} required maxLength={180} /></label>
         <label>Ticket price (₹)<input type="number" min="0" step="1" value={event.ticket_price_inr} onChange={(e) => setEvent({ ...event, ticket_price_inr: Number(e.target.value) })} required /></label>
         <label>Maximum capacity<input type="number" min="1" step="1" value={event.max_capacity} onChange={(e) => setEvent({ ...event, max_capacity: Number(e.target.value) })} required /></label>
+        <label className="span-two">WhatsApp Group Link<input type="url" value={event.whatsapp_group_url} onChange={(e) => setEvent({ ...event, whatsapp_group_url: e.target.value })} maxLength={500} placeholder="https://chat.whatsapp.com/…" /></label>
       </div>
       <label className="toggle-row"><span><strong>Registration open</strong><small>Allow students to register for this event</small></span><input type="checkbox" checked={event.is_registration_open} onChange={(e) => setEvent({ ...event, is_registration_open: e.target.checked })} /></label>
       {error && <p className="form-error" role="alert">{error}</p>}

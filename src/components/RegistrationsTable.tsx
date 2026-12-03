@@ -31,7 +31,7 @@ export default function RegistrationsTable({ registrations }: { registrations: R
 
   function downloadCsv() {
     const paid = registrations.filter((registration) => registration.payment_status === "PAID");
-    const columns = ["Name", "USN", "Email", "Phone", "Department", "Semester", "UPI Ref / UTR", "Checked In"];
+    const columns = ["Name", "USN", "Email", "Phone", "Department", "Semester", "Payment Amount (INR)", "UPI Ref / UTR", "Checked In"];
     const lines = [
       columns.map(csvCell).join(","),
       ...paid.map((registration) => [
@@ -41,6 +41,7 @@ export default function RegistrationsTable({ registrations }: { registrations: R
         registration.phone,
         registration.department,
         registration.semester,
+        registration.amount_paid_inr,
         registration.utr_number,
         registration.checked_in ? "Yes" : "No",
       ].map(csvCell).join(",")),

@@ -36,6 +36,7 @@ export async function PUT(request: Request) {
       "ticket_price_inr",
       "max_capacity",
       "poster_url",
+      "whatsapp_group_url",
       "is_registration_open",
     ] as const;
     const updates: Partial<ActiveEvent> = {};
@@ -45,6 +46,19 @@ export async function PUT(request: Request) {
       }
     }
 
+    if (typeof updates.whatsapp_group_url === "string") {
+      updates.whatsapp_group_url = updates.whatsapp_group_url.trim() || null;
+    }
+    const whatsappGroupUrlValid = updates.whatsapp_group_url === undefined ||
+      updates.whatsapp_group_url === null ||
+      (typeof updates.whatsapp_group_url === "string" && (() => {
+        try {
+          const url = new URL(updates.whatsapp_group_url);
+          return url.protocol === "https:" && url.hostname === "chat.whatsapp.com" && url.pathname.length > 1;
+        } catch {
+          return false;
+        }
+      })());
     if (
       typeof updates.title !== "string" ||
       typeof updates.description !== "string" ||
@@ -59,6 +73,7 @@ export async function PUT(request: Request) {
       typeof updates.is_registration_open !== "boolean" ||
       (updates.subtitle !== null && typeof updates.subtitle !== "string") ||
       (updates.poster_url !== null && typeof updates.poster_url !== "string") ||
+      !whatsappGroupUrlValid ||
       Number.isNaN(Date.parse(updates.event_date))
     ) {
       return NextResponse.json({ error: "Event details are invalid." }, { status: 400 });

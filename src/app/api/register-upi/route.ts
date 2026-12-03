@@ -34,14 +34,14 @@ export async function POST(request: Request) {
     const usn = input.usn.trim().toUpperCase();
     const email = input.email.trim();
     const phone = input.phone.trim();
-    const utrNumber = input.utr_number.trim().toUpperCase();
+    const utrNumber = input.utr_number.trim().replace(/\s/g, "");
     if (
       fullName.length > 120 || usn.length > 40 || email.length > 254 ||
       (input.department?.length ?? 0) > 80 || (input.semester?.length ?? 0) > 20 ||
       !/^\d{10}$/.test(phone) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      !/^[A-Z0-9]{12}$/.test(utrNumber)
+      !/^\d{12}$/.test(utrNumber) || /^(\d)\1{11}$/.test(utrNumber)
     ) {
-      return NextResponse.json({ error: "Please check your registration details and enter a 12-character alphanumeric UTR." }, { status: 400 });
+      return NextResponse.json({ error: "Enter a valid 12-digit numeric UTR that is not a repeated-digit number." }, { status: 400 });
     }
 
     const supabase = createAdminClient();
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
       await Promise.all([
         supabase.from("active_event").select("*").eq("id", 1).single(),
         supabase.from("registrations").select("id", { count: "exact", head: true }).eq("payment_status", "PAID"),
-        supabase.from("registrations").select("id").ilike("utr_number", utrNumber).limit(1),
+        supabase.from("registrations").select("id").eq("utr_number", utrNumber).limit(1),
         supabase.from("registrations").select("id").ilike("usn", usn).eq("payment_status", "PAID").limit(1),
         supabase.from("registrations").select("id").ilike("email", email).eq("payment_status", "PAID").limit(1),
       ]);
@@ -58,18 +58,18 @@ export async function POST(request: Request) {
     if (utrError) throw utrError;
     if (usnError) throw usnError;
     if (emailError) throw emailError;
+    const seatsRemaining = event.max_capacity - (count ?? 0);
+    if (seatsRemaining <= 0) {
+      return NextResponse.json({ error: "Registrations are full for this event" }, { status: 409 });
+    }
     if (!event.is_registration_open) {
       return NextResponse.json({ error: "Registrations are closed for this event." }, { status: 403 });
     }
     if (event.ticket_price_inr <= 0) {
       return NextResponse.json({ error: "This event does not require UPI payment." }, { status: 409 });
     }
-    const seatsRemaining = event.max_capacity - (count ?? 0);
-    if (seatsRemaining <= 0) {
-      return NextResponse.json({ error: "This event is sold out." }, { status: 409 });
-    }
     if (existingUtr?.length) {
-      return NextResponse.json({ error: "This UTR / Transaction ID has already been used." }, { status: 409 });
+      return NextResponse.json({ error: "This UTR / transaction number has already been used for another registration." }, { status: 409 });
     }
     if (existingUsn?.length || existingEmail?.length) {
       return NextResponse.json({ error: "You are already registered! Use \"Retrieve Ticket\" in the top bar to download your pass." }, { status: 409 });
@@ -97,7 +97,10 @@ export async function POST(request: Request) {
       .single();
     if (insertError) {
       if (insertError.code === "23505") {
-        return NextResponse.json({ error: "This UTR / Transaction ID has already been used, or you are already registered. Use \"Retrieve Ticket\" in the top bar to download your pass." }, { status: 409 });
+        return NextResponse.json({ error: "This UTR / transaction number has already been used for another registration." }, { status: 409 });
+      }
+      if (insertError.code === "P0001" && insertError.message === "Registrations are full for this event") {
+        return NextResponse.json({ error: insertError.message }, { status: 409 });
       }
       throw insertError;
     }

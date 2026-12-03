@@ -52,14 +52,14 @@ export async function POST(request: Request) {
     if (countError) throw countError;
     if (usnError) throw usnError;
     if (emailError) throw emailError;
+    if ((count ?? 0) >= event.max_capacity) {
+      return NextResponse.json({ error: "Registrations are full for this event" }, { status: 409 });
+    }
     if (!event.is_registration_open) {
       return NextResponse.json({ error: "Registrations are closed for this event." }, { status: 409 });
     }
     if (event.ticket_price_inr !== 0) {
       return NextResponse.json({ error: "Paid registrations must use the UPI payment flow." }, { status: 409 });
-    }
-    if ((count ?? 0) >= event.max_capacity) {
-      return NextResponse.json({ error: "This event is sold out." }, { status: 409 });
     }
     if (existingUsn?.length || existingEmail?.length) {
       return NextResponse.json({ error: "This USN or email is already registered. Use 'Retrieve Ticket' in the top bar to view your QR pass." }, { status: 409 });
@@ -89,9 +89,12 @@ export async function POST(request: Request) {
       if (error.code === "23505") {
         return NextResponse.json({ error: "This USN or email is already registered. Use 'Retrieve Ticket' in the top bar to view your QR pass." }, { status: 409 });
       }
+      if (error.code === "P0001" && error.message === "Registrations are full for this event") {
+        return NextResponse.json({ error: error.message }, { status: 409 });
+      }
       throw error;
     }
-    return NextResponse.json({ free: true, registrationId, registration });
+    return NextResponse.json({ free: true, registrationId, registration, event });
   } catch (error) {
     console.error("POST /api/register-free failed:", error);
     return NextResponse.json({ error: "Unable to complete registration. Please try again." }, { status: 500 });

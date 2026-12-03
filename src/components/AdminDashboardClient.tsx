@@ -74,6 +74,7 @@ export default function AdminDashboardClient() {
   const paid = registrations.filter((registration) => registration.payment_status === "PAID");
   const checkedIn = paid.filter((registration) => registration.checked_in).length;
   const revenue = paid.reduce((total, registration) => total + registration.amount_paid_inr, 0);
+  const revoked = registrations.filter((registration) => registration.payment_status === "REVOKED").length;
   const seatsLeft = Math.max(event.max_capacity - paid.length, 0);
 
   return (
@@ -92,7 +93,7 @@ export default function AdminDashboardClient() {
         <div className="admin-welcome"><div><span className="eyebrow">ADMIN / OVERVIEW</span><h1>Good work starts here.</h1><p>Manage your event and keep track of every attendee.</p></div><span className="event-open-badge"><span /> {event.is_registration_open ? "REGISTRATION OPEN" : "REGISTRATION CLOSED"}</span></div>
         <section className="metrics-grid">
           <article className="metric-card"><span className="metric-icon lime"><Users size={19} /></span><small>CONFIRMED REGISTRATIONS</small><strong>{paid.length}<i> / {event.max_capacity}</i></strong><span>{seatsLeft} seats remaining</span></article>
-          <article className="metric-card"><span className="metric-icon lavender"><CircleDollarSign size={19} /></span><small>TOTAL REVENUE</small><strong>₹{revenue.toLocaleString("en-IN")}</strong><span>From paid registrations</span></article>
+          <article className="metric-card"><span className="metric-icon lavender"><CircleDollarSign size={19} /></span><small>REVENUE GENERATED</small><strong>₹{revenue.toLocaleString("en-IN")}</strong><span>{paid.length} valid paid tickets · {revoked} revoked</span></article>
           <article className="metric-card"><span className="metric-icon blue"><UserRoundCheck size={19} /></span><small>CHECKED IN</small><strong>{checkedIn}<i> / {paid.length}</i></strong><span>Attendees at the door</span></article>
           <article className="metric-card metric-link-card"><span className="metric-icon orange"><DoorOpen size={19} /></span><small>EVENT DAY TOOLS</small><strong>Entry scanner</strong><Link href="/admin/scan">Launch scanner <ArrowUpRight size={14} /></Link></article>
         </section>

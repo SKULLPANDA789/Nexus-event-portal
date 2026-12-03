@@ -38,6 +38,9 @@ export async function POST(request: Request) {
     if (updateError?.code === "23505") {
       return NextResponse.json({ error: "Cannot restore this ticket while another paid registration uses the same USN or email." }, { status: 409 });
     }
+    if (updateError?.code === "P0001" && updateError.message === "Registrations are full for this event") {
+      return NextResponse.json({ error: updateError.message }, { status: 409 });
+    }
     if (updateError) throw updateError;
     if (!updated) return NextResponse.json({ error: "Registration status changed. Refresh and try again." }, { status: 409 });
     return NextResponse.json({ registration: updated, updatedBy: admin.email });

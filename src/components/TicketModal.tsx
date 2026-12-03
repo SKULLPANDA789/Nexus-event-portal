@@ -8,10 +8,11 @@ import type { Registration } from "@/lib/types";
 type Props = {
   registration: Registration;
   eventTitle: string;
+  whatsappGroupUrl?: string | null;
   onClose: () => void;
 };
 
-export default function TicketModal({ registration, eventTitle, onClose }: Props) {
+export default function TicketModal({ registration, eventTitle, whatsappGroupUrl, onClose }: Props) {
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [downloading, setDownloading] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -127,6 +128,13 @@ export default function TicketModal({ registration, eventTitle, onClose }: Props
           <button className="button button-dark full-width" type="button" onClick={downloadTicket} disabled={!qrDataUrl || downloading}>
             <Download size={17} /> {downloading ? "Preparing pass…" : "Download ticket"}
           </button>
+          {whatsappGroupUrl && (
+            <aside className="whatsapp-group-card">
+              <strong>Join the below group</strong>
+              <p>Join the official WhatsApp group for event updates and important announcements.</p>
+              <a href={whatsappGroupUrl} target="_blank" rel="noopener noreferrer">Join WhatsApp group</a>
+            </aside>
+          )}
         </div>
         <canvas ref={canvasRef} className="hidden-canvas" aria-hidden="true" />
       </section>

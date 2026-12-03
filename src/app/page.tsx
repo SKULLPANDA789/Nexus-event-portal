@@ -18,7 +18,8 @@ export default async function HomePage() {
   if (countError) throw new Error(`Could not load registration count: ${countError.message}`);
   const activeEvent = event as ActiveEvent;
   const seatsLeft = Math.max(activeEvent.max_capacity - (count ?? 0), 0);
-  const disabledReason = seatsLeft === 0 ? "sold-out" : !activeEvent.is_registration_open ? "closed" : undefined;
+  const registrationsFull = seatsLeft === 0;
+  const disabledReason = !activeEvent.is_registration_open ? "closed" : registrationsFull ? "sold-out" : undefined;
 
   return (
     <main className="home-page">
@@ -31,7 +32,13 @@ export default async function HomePage() {
       <div className="home-layout">
         <div className="home-content">
           <EventHero event={activeEvent} seatsLeft={seatsLeft} />
-          <RegistrationForm eventTitle={activeEvent.title} ticketPrice={activeEvent.ticket_price_inr} disabledReason={disabledReason} />
+          <RegistrationForm
+            eventTitle={activeEvent.title}
+            ticketPrice={activeEvent.ticket_price_inr}
+            registrationsFull={registrationsFull}
+            whatsappGroupUrl={activeEvent.whatsapp_group_url}
+            disabledReason={disabledReason}
+          />
         </div>
       </div>
       <footer className="site-footer">

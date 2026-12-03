@@ -9,20 +9,29 @@ import type { Registration } from "@/lib/types";
 type Props = {
   eventTitle: string;
   ticketPrice: number;
+  registrationsFull: boolean;
+  whatsappGroupUrl: string | null;
   disabledReason?: "closed" | "sold-out";
 };
 
-export default function RegistrationForm({ eventTitle, ticketPrice, disabledReason }: Props) {
+export default function RegistrationForm({ eventTitle, ticketPrice, registrationsFull, whatsappGroupUrl, disabledReason }: Props) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [ticket, setTicket] = useState<Registration | null>(null);
+  const [ticket, setTicket] = useState<{ registration: Registration; whatsappGroupUrl: string | null } | null>(null);
   const label = disabledReason === "sold-out"
-    ? "Sold Out"
+    ? "Registrations Full"
     : disabledReason === "closed"
       ? "Registrations Closed"
       : `Register Now${ticketPrice === 0 ? " — Free" : ` — ₹${ticketPrice}`}`;
 
   function openRegistration() {
     if (!disabledReason) setModalOpen(true);
+  }
+
+  function showTicket(registration: Registration, currentGroupUrl?: string | null) {
+    setTicket({
+      registration,
+      whatsappGroupUrl: currentGroupUrl === undefined ? whatsappGroupUrl : currentGroupUrl,
+    });
   }
 
   return (
@@ -42,11 +51,12 @@ export default function RegistrationForm({ eventTitle, ticketPrice, disabledReas
         <RegistrationModal
           eventTitle={eventTitle}
           ticketPrice={ticketPrice}
+          registrationsFull={registrationsFull}
           onClose={() => setModalOpen(false)}
-          onTicket={setTicket}
+          onTicket={showTicket}
         />
       )}
-      {ticket && <TicketModal registration={ticket} eventTitle={eventTitle} onClose={() => setTicket(null)} />}
+      {ticket && <TicketModal registration={ticket.registration} eventTitle={eventTitle} whatsappGroupUrl={ticket.whatsappGroupUrl} onClose={() => setTicket(null)} />}
     </>
   );
 }
